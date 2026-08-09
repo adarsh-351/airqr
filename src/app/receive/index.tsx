@@ -40,16 +40,18 @@ const receivedChunksRef = useRef<Map<number, ArrayBuffer>>(new Map())
     setScanning(false)
   }
 
-  const startScanner = async () => {
+const startScanner = async () => {
     setError(null)
     setScanning(true)
     setStatus('scanning')
+    // Ensure the container has dimensions before starting
+    await new Promise((resolve) => setTimeout(resolve, 50))
     try {
       const scanner = new Html5Qrcode(containerId)
       scannerRef.current = scanner
       await scanner.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 250, height: 250 } },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
         (decodedText) => {
           handleQRScan(decodedText)
         },
@@ -57,7 +59,15 @@ const receivedChunksRef = useRef<Map<number, ArrayBuffer>>(new Map())
       )
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to start camera'
-      setError(msg)
+      let friendly = msg
+      if (/NotAllowed|Permission|denied/i.test(msg)) {
+        friendly = 'Camera permission denied. Please allow camera access in your browser settings and try again.'
+      } else if (/NotFound|No camera|NoDevice/i.test(msg)) {
+        friendly = 'No camera found on this device. Please connect a camera and try again.'
+      } else if (/insecure|https|localhost/i.test(msg)) {
+        friendly = 'Camera access requires a secure (HTTPS) context or localhost. Please open this app over HTTPS or localhost.'
+      }
+      setError(friendly)
       setScanning(false)
       setStatus('idle')
     }
@@ -187,7 +197,7 @@ const startReceiving = (_webrtc: ReturnType<typeof createWebRTCService>) => {
 
         {(status === 'scanning' || status === 'verifying') && (
           <div className="card">
-            <div id={containerId} className="rounded-lg overflow-hidden mb-4" />
+<div id={containerId} className="w-full rounded-lg overflow-hidden mb-4" style={{ minHeight: 280 }} />
             {scanning && (
               <button onClick={stopScanner} className="btn w-full border border-gray-300 text-gray-700">
                 Cancel Scanning
