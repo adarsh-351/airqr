@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { useStore } from '@/core/store'
 import { HomePage } from './app/home'
@@ -10,6 +10,8 @@ import { HistoryPage } from './app/history'
 import { SettingsPage } from './app/settings'
 import { GuidePage } from './app/guide'
 import { QuickDataPage } from './app/quick-data'
+import { ToastContainer } from '@/components/Toast'
+import { SplashScreen } from '@/components/SplashScreen'
 
 function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme = useStore((s) => s.theme)
@@ -33,7 +35,7 @@ function NavBar() {
   const isActive = (path: string) => location.pathname === path
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-4 py-2 z-50">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/10 dark:bg-gray-900/80 backdrop-blur-xl border-t border-white/10 dark:border-gray-800 px-4 py-2 z-50">
       <div className="max-w-md mx-auto flex items-center justify-around">
         <NavLink to="/" label="Home" active={isActive('/')} />
         <NavLink to="/send" label="Send" active={isActive('/send')} />
@@ -49,8 +51,8 @@ function NavLink({ to, label, active }: { to: string; label: string; active: boo
   return (
     <Link
       to={to}
-      className={`flex flex-col items-center gap-1 text-xs ${
-        active ? 'text-primary-500' : 'text-gray-400 dark:text-gray-500'
+      className={`flex flex-col items-center gap-1 text-xs transition-colors ${
+        active ? 'text-primary-400' : 'text-gray-400 dark:text-gray-500'
       }`}
     >
       <span className="text-lg">{active ? '●' : '○'}</span>
@@ -60,9 +62,12 @@ function NavLink({ to, label, active }: { to: string; label: string; active: boo
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true)
+
   return (
     <ThemeProvider>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/send" element={<SendPage />} />
@@ -75,6 +80,7 @@ export default function App() {
           <Route path="/quick-data" element={<QuickDataPage />} />
         </Routes>
         <NavBar />
+        <ToastContainer />
       </div>
     </ThemeProvider>
   )

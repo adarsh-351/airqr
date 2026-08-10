@@ -43,45 +43,53 @@ export function TransferPage() {
 
   if (!currentSession) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-600">No active transfer</p>
-          <button onClick={() => navigate('/')} className="btn btn-primary mt-4">Go Home</button>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-4">
+        <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 text-center">
+          <p className="text-purple-200 mb-4">No active transfer</p>
+          <button
+            onClick={() => navigate('/')}
+            className="px-6 py-3.5 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all"
+          >
+            Go Home
+          </button>
         </div>
       </div>
     )
   }
 
-  const statusColors: Record<string, string> = {
-    'pending': 'text-yellow-600 bg-yellow-50',
-    'in-progress': 'text-blue-600 bg-blue-50',
-    'paused': 'text-orange-600 bg-orange-50',
-    'completed': 'text-green-600 bg-green-50',
-    'failed': 'text-red-600 bg-red-50',
-    'cancelled': 'text-gray-600 bg-gray-50',
+  const statusColors: Record<string, { bg: string; text: string; label: string }> = {
+    'pending': { bg: 'bg-yellow-500/20', text: 'text-yellow-300', label: 'PENDING' },
+    'in-progress': { bg: 'bg-blue-500/20', text: 'text-blue-300', label: 'IN PROGRESS' },
+    'paused': { bg: 'bg-orange-500/20', text: 'text-orange-300', label: 'PAUSED' },
+    'completed': { bg: 'bg-green-500/20', text: 'text-green-300', label: 'COMPLETED' },
+    'failed': { bg: 'bg-red-500/20', text: 'text-red-300', label: 'FAILED' },
+    'cancelled': { bg: 'bg-gray-500/20', text: 'text-gray-300', label: 'CANCELLED' },
   }
 
   if (showComplete) {
     return (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
         <div className="max-w-md mx-auto pt-8 pb-24">
-          <div className="card text-center">
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 text-center">
+            <div className="w-20 h-20 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl">
+              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Transfer Complete!</h2>
-            <p className="text-gray-600 mb-6">All files transferred successfully</p>
-            <div className="p-4 bg-green-50 rounded-xl mb-6">
-              <div className="flex items-center gap-2 text-green-700">
+            <h2 className="text-2xl font-bold text-white mb-2">Transfer Complete!</h2>
+            <p className="text-purple-200 mb-6">All files transferred successfully</p>
+            <div className="p-4 bg-green-500/10 rounded-xl border border-green-400/30 mb-6">
+              <div className="flex items-center justify-center gap-2 text-green-300">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span className="font-medium">Files verified</span>
               </div>
             </div>
-            <button onClick={() => navigate('/')} className="btn btn-primary w-full">
+            <button
+              onClick={() => navigate('/')}
+              className="w-full py-3.5 px-6 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all"
+            >
               Done
             </button>
           </div>
@@ -91,23 +99,26 @@ export function TransferPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
       <div className="max-w-md mx-auto pt-8 pb-24">
-        <div className="flex items-center gap-3 mb-6">
-          <button onClick={() => navigate('/')} className="p-2 hover:bg-gray-100 rounded-lg">
-            <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="flex items-center gap-3 mb-8">
+          <button
+            onClick={() => navigate('/')}
+            className="p-2.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition-all"
+          >
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <h1 className="text-2xl font-bold text-gray-900">Transfer</h1>
+          <h1 className="text-2xl font-bold text-white">Transfer</h1>
         </div>
 
-        <div className="card mb-4">
+        <div className="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20 mb-6">
           <div className="flex items-center justify-between mb-4">
-            <span className={`px-3 py-1 rounded-full text-sm font-medium ${statusColors[currentSession.status] || 'text-gray-600 bg-gray-50'}`}>
-              {currentSession.status.replace('-', ' ').toUpperCase()}
+            <span className={`px-3 py-1.5 rounded-full text-xs font-medium ${statusColors[currentSession.status]?.bg || 'bg-gray-500/20'} ${statusColors[currentSession.status]?.text || 'text-gray-300'}`}>
+              {statusColors[currentSession.status]?.label || currentSession.status.toUpperCase()}
             </span>
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-purple-300">
               {currentSession.files.length} file{currentSession.files.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -121,40 +132,39 @@ export function TransferPage() {
           />
 
           <div className="grid grid-cols-2 gap-3 mt-4">
-            <div className="p-3 bg-gray-50 rounded-lg">
-              <p className="text-xs text-gray-500">Files</p>
-              <p className="font-medium text-gray-900">{currentSession.progress.currentFile + 1}/{currentSession.progress.totalFiles}</p>
+            <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+              <p className="text-xs text-purple-300 mb-1">Files</p>
+              <p className="font-medium text-white">{currentSession.progress.currentFile + 1}/{currentSession.progress.totalFiles}</p>
             </div>
-            <div className="p-3 bg-gray-50 rounded-lg">
-              <p className="text-xs text-gray-500">Status</p>
-              <p className="font-medium text-gray-900 capitalize">{currentSession.status}</p>
+            <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+              <p className="text-xs text-purple-300 mb-1">Status</p>
+              <p className="font-medium text-white capitalize">{currentSession.status}</p>
             </div>
           </div>
         </div>
 
         <div className="flex gap-3">
-          {currentSession.status === 'in-progress' && (
+          {(currentSession.status === 'in-progress' || currentSession.status === 'paused') && (
             <>
-              <button onClick={handlePause} className="flex-1 btn border border-gray-300 text-gray-700 hover:bg-gray-50">
+              <button
+                onClick={handlePause}
+                className="flex-1 py-3.5 px-6 bg-white/10 backdrop-blur-sm border border-white/20 text-white font-semibold rounded-2xl hover:bg-white/20 transition-all"
+              >
                 {isPaused ? 'Resume' : 'Pause'}
               </button>
-              <button onClick={handleCancel} className="flex-1 btn border border-red-300 text-red-600 hover:bg-red-50">
-                Cancel
-              </button>
-            </>
-          )}
-          {currentSession.status === 'paused' && (
-            <>
-              <button onClick={handlePause} className="flex-1 btn btn-primary">
-                Resume
-              </button>
-              <button onClick={handleCancel} className="flex-1 btn border border-red-300 text-red-600 hover:bg-red-50">
+              <button
+                onClick={handleCancel}
+                className="flex-1 py-3.5 px-6 bg-red-500/20 backdrop-blur-sm border border-red-400/30 text-red-200 font-semibold rounded-2xl hover:bg-red-500/30 transition-all"
+              >
                 Cancel
               </button>
             </>
           )}
           {(currentSession.status === 'failed' || currentSession.status === 'cancelled') && (
-            <button onClick={() => navigate('/')} className="flex-1 btn btn-primary">
+            <button
+              onClick={() => navigate('/')}
+              className="flex-1 py-3.5 px-6 bg-gradient-to-r from-primary-500 to-accent-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transition-all"
+            >
               Back to Home
             </button>
           )}

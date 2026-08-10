@@ -13,15 +13,17 @@ export function QRScanner({ onScan, onError }: QRScannerProps) {
   const scannerRef = useRef<Html5Qrcode | null>(null)
   const containerId = 'qr-scanner-reader'
 
-  const startScanning = async () => {
+const startScanning = async () => {
     setError(null)
     setScanning(true)
+    // Ensure the container has dimensions before starting
+    await new Promise((resolve) => setTimeout(resolve, 50))
     try {
       const scanner = new Html5Qrcode(containerId)
       scannerRef.current = scanner
       await scanner.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 250, height: 250 } },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
         (decodedText) => {
           const parsed = parseQRData(decodedText)
           onScan({ raw: decodedText, parsed: parsed ?? undefined, timestamp: new Date() })
@@ -31,8 +33,16 @@ export function QRScanner({ onScan, onError }: QRScannerProps) {
       )
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to start camera'
-      setError(msg)
-      onError?.(msg)
+      let friendly = msg
+      if (/NotAllowed|Permission|denied/i.test(msg)) {
+        friendly = 'Camera permission denied. Please allow camera access in your browser settings and try again.'
+      } else if (/NotFound|No camera|NoDevice/i.test(msg)) {
+        friendly = 'No camera found on this device. Please connect a camera and try again.'
+      } else if (/insecure|https|localhost/i.test(msg)) {
+        friendly = 'Camera access requires a secure (HTTPS) context or localhost. Please open this app over HTTPS or localhost.'
+      }
+      setError(friendly)
+      onError?.(friendly)
       setScanning(false)
     }
   }
@@ -50,8 +60,8 @@ export function QRScanner({ onScan, onError }: QRScannerProps) {
   }
 
   return (
-    <div className="w-full">
-      <div id={containerId} className="rounded-lg overflow-hidden" />
+<div className="w-full">
+      <div id={containerId} className="w-full rounded-lg overflow-hidden" style={{ minHeight: 280 }} />
       {scanning ? (
         <button onClick={stopScanning} className="btn w-full mt-3 border border-gray-300">
           Stop Scanning

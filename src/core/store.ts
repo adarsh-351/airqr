@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { DeviceInfo } from '@/types/device'
-import type { TransferSession, TransferStatus } from '@/types/transfer'
+import type { TransferSession, TransferStatus, FileTransferMeta } from '@/types/transfer'
 
 type Platform = 'android' | 'ios' | 'windows' | 'macos' | 'linux'
 type ConnectionStatus = 'disconnected' | 'discovering' | 'connecting' | 'connected' | 'error'
@@ -19,7 +19,7 @@ interface AppState {
   connectedDevice: DeviceInfo | null
   currentSession: TransferSession | null
   transferHistory: TransferSession[]
-  selectedFiles: File[]
+  selectedFiles: FileTransferMeta[]
   theme: Theme
   settings: Settings
   setDeviceName: (name: string) => void
@@ -30,7 +30,7 @@ interface AppState {
   setSessionStatus: (status: TransferStatus) => void
   addToHistory: (session: TransferSession) => void
   clearHistory: () => void
-  setSelectedFiles: (files: File[]) => void
+  setSelectedFiles: (files: FileTransferMeta[]) => void
   removeSelectedFile: (id: string) => void
   clearSelectedFiles: () => void
   toggleTheme: () => void
@@ -101,7 +101,7 @@ export const useStore = create<AppState>((set) => ({
   setSelectedFiles: (files) => set({ selectedFiles: files }),
   removeSelectedFile: (id) =>
     set((state) => ({
-      selectedFiles: state.selectedFiles.filter((file) => file.name !== id),
+      selectedFiles: state.selectedFiles.filter((file) => file.id !== id),
     })),
   clearSelectedFiles: () => set({ selectedFiles: [] }),
   toggleTheme: () =>

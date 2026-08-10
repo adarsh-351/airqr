@@ -1,7 +1,10 @@
 import { ConnectionState, TransferProtocol } from '../../types'
 
 const STUN_SERVERS: RTCConfiguration = {
-  iceServers: [{ urls: 'stun:stun.l.google.com:19302' }],
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+  ],
 }
 
 export interface WebRTCService {
@@ -14,6 +17,8 @@ export interface WebRTCService {
   onConnectionStateChange(callback: (state: ConnectionState) => void): () => void
   getConnectionState(): ConnectionState
   disconnect(): void
+  getLocalDescription(): RTCSessionDescriptionInit | null
+  getIceCandidates(): RTCIceCandidateInit[]
 }
 
 export function createWebRTCService(): WebRTCService {
@@ -28,6 +33,7 @@ export function createWebRTCService(): WebRTCService {
   }
   const messageListeners = new Set<(data: ArrayBuffer) => void>()
   const stateListeners = new Set<(state: ConnectionState) => void>()
+  const iceCandidates: RTCIceCandidateInit[] = []
 
   function notifyState() {
     stateListeners.forEach(cb => cb({ ...state }))
@@ -35,6 +41,7 @@ export function createWebRTCService(): WebRTCService {
 
   function setupDataChannel(channel: RTCDataChannel) {
     dataChannel = channel
+    channel.binaryType = 'arraybuffer'
     channel.onopen = () => {
       state.status = 'connected'
       state.connectedAt = new Date()
@@ -81,7 +88,13 @@ export function createWebRTCService(): WebRTCService {
         }
       }
 
-      const channel = peerConnection.createDataChannel('fileTransfer', {
+      peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+          iceCandidates.push(event.candidate.toJSON())
+        }
+      }
+
+      const channel = peerConnection.createDataChannel('airqr-transfer', {
         ordered: true,
       })
       setupDataChannel(channel)
@@ -114,6 +127,12 @@ export function createWebRTCService(): WebRTCService {
         if (peerConnection?.iceConnectionState === 'failed') {
           state.status = 'error'
           notifyState()
+        }
+      }
+
+      peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+          iceCandidates.push(event.candidate.toJSON())
         }
       }
 
@@ -161,11 +180,20 @@ export function createWebRTCService(): WebRTCService {
       return { ...state }
     },
 
+    getLocalDescription(): RTCSessionDescriptionInit | null {
+      return peerConnection?.localDescription || null
+    },
+
+    getIceCandidates(): RTCIceCandidateInit[] {
+      return [...iceCandidates]
+    },
+
     disconnect(): void {
       dataChannel?.close()
       peerConnection?.close()
       dataChannel = null
       peerConnection = null
+      iceCandidates.length = 0
       state.status = 'disconnected'
       state.deviceId = null
       state.connectedAt = null
