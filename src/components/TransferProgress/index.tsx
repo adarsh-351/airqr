@@ -27,38 +27,38 @@ export function TransferProgress({
     <div className="space-y-4">
       <div>
         <div className="flex justify-between items-center mb-2">
-          <span className="text-2xl font-bold text-gray-900">{percentage}%</span>
-          <span className="text-sm text-gray-500">
+          <span className="text-3xl font-bold text-white">{percentage}%</span>
+          <span className="text-sm text-purple-200">
             {formatBytes(bytesTransferred)} / {formatBytes(totalBytes)}
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+        <div className="w-full bg-white/10 rounded-full h-3 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-primary-500 to-accent-500 h-4 rounded-full transition-all duration-300 ease-out"
+            className="bg-gradient-to-r from-primary-400 to-accent-400 h-3 rounded-full transition-all duration-300 ease-out shadow-lg"
             style={{ width: `${Math.min(percentage, 100)}%` }}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="p-3 bg-gray-50 rounded-xl text-center">
-          <p className="text-xs text-gray-500 mb-1">Speed</p>
-          <p className="font-semibold text-gray-900 text-sm">{formatSpeed(speedVal)}</p>
+        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
+          <p className="text-xs text-purple-300 mb-1">Speed</p>
+          <p className="font-semibold text-white text-sm">{formatSpeed(speedVal)}</p>
         </div>
-        <div className="p-3 bg-gray-50 rounded-xl text-center">
-          <p className="text-xs text-gray-500 mb-1">Remaining</p>
-          <p className="font-semibold text-gray-900 text-sm">{formatBytes(remaining)}</p>
+        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
+          <p className="text-xs text-purple-300 mb-1">Remaining</p>
+          <p className="font-semibold text-white text-sm">{formatBytes(remaining)}</p>
         </div>
-        <div className="p-3 bg-gray-50 rounded-xl text-center">
-          <p className="text-xs text-gray-500 mb-1">Time Left</p>
-          <p className="font-semibold text-gray-900 text-sm">{formatDuration(etaVal)}</p>
+        <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
+          <p className="text-xs text-purple-300 mb-1">Time Left</p>
+          <p className="font-semibold text-white text-sm">{formatDuration(etaVal)}</p>
         </div>
       </div>
 
       {currentFile !== undefined && totalFiles !== undefined && (
-        <div className="p-3 bg-blue-50 rounded-xl">
-          <p className="text-sm text-blue-700">
-            File <span className="font-semibold">{currentFile}</span> of <span className="font-semibold">{totalFiles}</span>
+        <div className="bg-white/5 rounded-xl p-3 border border-white/10">
+          <p className="text-sm text-purple-200">
+            File <span className="font-semibold text-white">{currentFile}</span> of <span className="font-semibold text-white">{totalFiles}</span>
           </p>
         </div>
       )}
